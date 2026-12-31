@@ -98,6 +98,62 @@ function showSport(sport,button){
 }
 showSport("Football",document.querySelector("nav button"));
 </script>
- sb_publishable_fJYjC9b4Onw8wCThOqfN5g_AynF9jyu
+ 
+<!-- PrixTips live sports database -->
+<section id="sports-database" style="padding:20px;">
+  <h2>Sports available</h2>
+  <p id="sports-status">Loading sports...</p>
+  <div id="sports-list"
+       style="display:flex;flex-wrap:wrap;gap:10px;">
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "YOUR_PROJECT_URL";
+  const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+  const database = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function loadSports() {
+    const status = document.getElementById("sports-status");
+    const list = document.getElementById("sports-list");
+
+    const { data, error } = await database
+      .from("sports")
+      .select("id, name")
+      .eq("active", true)
+      .order("name");
+
+    if (error) {
+      status.textContent = "Could not load sports. Please try again.";
+      console.error(error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      status.textContent = "No sports available yet.";
+      return;
+    }
+
+    status.textContent = data.length + " sports connected";
+
+    data.forEach(sport => {
+      const item = document.createElement("div");
+      item.textContent = sport.name;
+      item.style.cssText =
+        "padding:10px 15px;border:1px solid #31966b;" +
+        "border-radius:20px;color:#31966b;";
+      list.appendChild(item);
+    });
+  }
+
+  loadSports();
+</script>
+ 
 </body>
 </html>
