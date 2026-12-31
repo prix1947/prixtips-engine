@@ -108,38 +108,45 @@ showSport("Football",document.querySelector("nav button"));
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-  const SUPABASE_URL = "https://lozrsepqdgbrxbsmnqzg.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_fJYjC9b4Onw8wCThOqfN5g_AynF9jyu";
+const SUPABASE_URL =
+  "https://lozrsepqdgbrxbsmnqzg.supabase.co";
 
-  const database = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const SUPABASE_KEY =
+  "YOUR_EXISTING_PUBLISHABLE_KEY";
 
-  async function loadSports() {
-    const status = document.getElementById("sports-status");
-    const list = document.getElementById("sports-list");
+async function loadSports() {
+  const status = document.getElementById("sports-status");
+  const list = document.getElementById("sports-list");
 
-    const { data, error } = await database
-      .from("sports")
-      .select("id, name")
-      .eq("active", true)
-      .order("name");
+  status.textContent = "Connecting to database...";
+  list.innerHTML = "";
 
-    if (error) {
-  if (error) {
-  status.textContent = "Database error: " + error.message;
-  console.error(error);
-  return;
-}
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
 
-    if (!data || data.length === 0) {
-      status.textContent = "No sports available yet.";
-      return;
+    const response = await fetch(
+      SUPABASE_URL +
+      "/rest/v1/sports?select=id,name&active=eq.true&order=name",
+      {
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Accept": "application/json"
+        },
+        signal: controller.signal
+      }
+    );
+
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error("HTTP " + response.status + ": " + message);
     }
+
+    const data = await response.json();
 
     status.textContent = data.length + " sports connected";
 
@@ -151,10 +158,17 @@ showSport("Football",document.querySelector("nav button"));
         "border-radius:20px;color:#31966b;";
       list.appendChild(item);
     });
-  }
 
-  loadSports();
+  } catch (error) {
+    status.textContent = error.name === "AbortError"
+      ? "Connection timed out. Check your internet."
+      : "Database error: " + error.message;
+  }
+}
+
+loadSports();
 </script>
+
  
 </body>
 </html>
