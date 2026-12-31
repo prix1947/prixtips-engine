@@ -130,10 +130,10 @@ showSport("Football",document.querySelector("nav button"));
       .order("name");
 
     if (error) {
-      status.textContent = "Could not load sports. Please try again.";
-      console.error(error);
-      return;
-    }
+  status.textContent = "Database error: " + error.message;
+  console.error(error);
+  return;
+}
 
     if (!data || data.length === 0) {
       status.textContent = "No sports available yet.";
