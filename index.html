@@ -175,6 +175,91 @@ async function loadSports() {
 loadSports();
 </script>
 
+<script>
+const PRIX_URL =
+  "https://lozrsepqdgbrxbsmnqzg.supabase.co";
+
+const PRIX_KEY =
+  "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+async function loadRealFixtures() {
+  const status = document.getElementById("fixture-status");
+  const list = document.getElementById("fixture-list");
+
+  try {
+    status.textContent = "Fetching real football fixtures...";
+
+    const now = new Date().toISOString();
+
+    const url = PRIX_URL +
+      "/rest/v1/matches?select=home_team,away_team,competition,kickoff,status,home_score,away_score" +
+      "&kickoff=gte." + encodeURIComponent(now) +
+      "&order=kickoff.asc&limit=50";
+
+    const response = await fetch(url, {
+      headers: {
+        "apikey": PRIX_KEY,
+        "Accept": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const matches = await response.json();
+
+    list.innerHTML = "";
+
+    if (matches.length === 0) {
+      status.textContent =
+        "No upcoming fixtures currently available.";
+      return;
+    }
+
+    status.textContent = matches.length + " real fixtures found";
+
+    matches.forEach(match => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#101e17;border:1px solid #294638;" +
+        "border-radius:14px;padding:18px;margin:14px 0;";
+
+      const competition = document.createElement("p");
+      competition.style.color = "#9ba9a1";
+      competition.textContent = match.competition || "Football";
+
+      const teams = document.createElement("h3");
+      teams.style.color = "white";
+      teams.textContent =
+        match.home_team + " vs " + match.away_team;
+
+      const time = document.createElement("p");
+      time.style.color = "#32d978";
+      time.textContent = new Date(match.kickoff)
+        .toLocaleString("en-UG", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "Africa/Kampala"
+        });
+
+      const state = document.createElement("p");
+      state.style.color = "#b5c1b9";
+      state.textContent = "Status: " + match.status;
+
+      card.append(competition, teams, time, state);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    status.textContent = "Fixture loading failed: " + error.message;
+  }
+}
+
+loadRealFixtures();
+</script>
+ 
  
 </body>
 </html>
