@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0b">
+<title>PrixTips | Sports Intelligence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d0b;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#101914;border-bottom:1px solid #25352a}
+.logo{font-size:27px;font-weight:900;color:#39e477}
+.logo span{color:white}
+header p{color:#9aaba0;font-size:12px;margin:6px 0}
+nav{display:flex;gap:9px;padding:15px;overflow-x:auto}
+nav button{background:#18251d;color:white;border:1px solid #314638;padding:11px 17px;border-radius:20px;white-space:nowrap}
+nav button.active{background:#39e477;color:#071009}
+main{padding:15px;max-width:700px;margin:auto}
+h2{font-size:20px}
+.date{color:#9aaba0;font-size:13px}
+.card{background:#111b15;border:1px solid #253b2b;border-radius:13px;padding:16px;margin:12px 0}
+.league{font-size:11px;color:#9aaba0}
+.teams{font-size:16px;font-weight:bold;margin:14px 0}
+.prediction{color:#39e477;font-weight:bold;font-size:13px}
+.confidence{color:#a7b5aa;font-size:12px;margin-top:8px}
+.tag{display:inline-block;background:#203b29;color:#39e477;padding:5px 9px;border-radius:6px;font-size:11px}
+footer{text-align:center;padding:30px;color:#849389;font-size:12px}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PRIX<span>TIPS</span></div>
+ <p>SPORTS INTELLIGENCE • SMARTER MATCH ANALYSIS</p>
+</header>
+
+<nav id="sports">
+ <button class="active" onclick="showSport('Football',this)">Football</button>
+ <button onclick="showSport('Basketball',this)">Basketball</button>
+ <button onclick="showSport('Tennis',this)">Tennis</button>
+ <button onclick="showSport('Cricket',this)">Cricket</button>
+ <button onclick="showSport('Rugby',this)">Rugby</button>
+</nav>
+
+<main>
+ <h2 id="heading">Today's football analysis</h2>
+ <p class="date" id="today"></p>
+ <div id="matches"></div>
+ <p class="confidence">Predictions are estimates, not guarantees.</p>
+</main>
+
+<footer>
+ PrixTips © 2026<br>
+ Sports information and statistical analysis.
+</footer>
+
+<script>
+document.getElementById("today").textContent =
+ new Date().toLocaleDateString("en-GB",
+ {weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+const samples = {
+ Football:[
+  ["Premier League","Home team","Away team","Home win","Demo"],
+  ["La Liga","Home team","Away team","Draw","Demo"],
+  ["Serie A","Home team","Away team","Away win","Demo"]
+ ],
+ Basketball:[
+  ["NBA","Home team","Away team","Home win","Demo"],
+  ["EuroLeague","Home team","Away team","Away win","Demo"]
+ ],
+ Tennis:[
+  ["ATP","Player A","Player B","Player A win","Demo"],
+  ["WTA","Player C","Player D","Player D win","Demo"]
+ ],
+ Cricket:[
+  ["International","Team A","Team B","Team A win","Demo"]
+ ],
+ Rugby:[
+  ["International","Team A","Team B","Team B win","Demo"]
+ ]
+};
+
+function showSport(sport,button){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById("heading").textContent="Today's "+sport.toLowerCase()+" analysis";
+ document.getElementById("matches").innerHTML=samples[sport].map(m=>`
+ <div class="card">
+  <div class="league">${m[0]} • SAMPLE DATA</div>
+  <div class="teams">${m[1]} vs ${m[2]}</div>
+  <span class="tag">${m[4]}</span>
+  <p class="prediction">Example prediction: ${m[3]}</p>
+  <div class="confidence">Illustration only — not a real fixture or prediction.</div>
+ </div>
+ `).join("");
+}
+showSport("Football",document.querySelector("nav button"));
+</script>
+</body>
+</html>
